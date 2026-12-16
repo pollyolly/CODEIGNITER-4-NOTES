@@ -1,0 +1,328 @@
+# CODEIGNITER-NOTES
+
+## Running Local Development
+```
+$php spark serve --port 8899
+```
+## Change Writable Permission
+```
+$chmod -R 777 writable
+```
+## Unable to call views and controllers
+In .env change the CI_ENVIRONMENT to development
+```
+#CI_ENVIRONMENT = production
+CI_ENVIRONMENT = development
+```
+## Nginx Config
+```
+server {
+        listen 8811;
+        server_name localhost 127.0.0.1;
+        root /opt/homebrew/var/www/codeigniter_login/public;
+        #index index.php index.html index.htm;
+        index index.php;
+        #file upload
+        client_max_body_size 10M;
+        client_body_buffer_size 10M;     
+
+        access_log /opt/homebrew/var/log/nginx/default_access.log;
+        error_log  /opt/homebrew/var/log/nginx/default_error.log debug;
+
+        #secure php file
+        location / {
+                        try_files $uri $uri/ /index.php$is_args$args;
+                        #try_files $uri $uri/ /index.php?$query_string;
+        }
+
+        error_page 404 /index.php;
+
+        location ~ \.php$ {
+        #NOTE: You should have "cgi.fix_pathinfo = 0;" in php.ini
+                try_files $uri = 404;
+                include fastcgi_params;
+                fastcgi_intercept_errors on;
+                #/opt/homebrew/etc/php/8.2/php-fpm.d/www.conf
+                fastcgi_pass 127.0.0.1:9000; #Hombrew php-fpm
+                fastcgi_param  SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    }
+        
+        location ~ /\. {
+                deny all;
+        }
+}
+```
+## Sample .env
+```
+CI_ENVIRONMENT = development
+
+app.baseURL = 'http://localhost:8811/'
+
+database.default.hostname = localhost
+database.default.database = codeigniter_login
+database.default.username = root
+database.default.password = v68qwiX7Ft!d
+database.default.DBDriver = MySQLi
+database.default.DBPrefix =
+database.default.port = 3306
+
+encryption.key =
+
+#Comment this for session to work
+#session.driver = 'CodeIgniter\Session\Handlers\FileHandler'
+#session.savePath = null
+
+logger.threshold = 4
+```
+### Sample Demo
+app/Controllers/Demo.php
+```
+<?php
+
+namespace App\Controllers;
+
+use App\Models\DemoModel;
+
+class Demo extends BaseController
+{
+    public function index(): string
+    {   
+        $model = new DemoModel();
+        $members = $model->getMembers();
+        $data = array(
+            'members' => $members
+        );  
+        return view('demo', $data);
+    }   
+}
+```
+app/Views/demo.php
+```
+<html>
+<head>
+    <title>Demo</title>
+</head>
+<body>
+<ul>
+<?php
+//echo "<p>Demo Page</p>";
+foreach($members as $data):
+?>
+<li><?php echo $data['first_name']; ?></li>
+<?php endforeach; ?>
+</ul>
+</body>
+</html>
+```
+app/Config/Routes.php
+```
+<?php
+
+use CodeIgniter\Router\RouteCollection;
+
+/** @var RouteCollection $routes */
+$routes->get('/', 'Home::index');
+$routes->get('/demo', 'Demo::index');
+```
+app/Models/DemoModel.php
+```
+<?php
+
+namespace App\Models;
+
+use CodeIgniter\Model;
+
+class DemoModel extends Model
+{
+    public $table = 'members';
+    public $primaryKey = 'id';
+    public function getMembers(){
+        return $this->select('first_name,last_name,date_membership')
+              //->where('membership_status','1')
+              ->findAll();
+    }   
+}
+```
+### To use Database to store Session
+```
+#Create table session
+CREATE TABLE IF NOT EXISTS `ci_session` (
+    `id` varchar(128) NOT NULL,
+    `ip_address` varchar(45) NOT NULL,
+    `timestamp` timestamp DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    `data` blob NOT NULL,
+    KEY `ci_sessions_timestamp` (`timestamp`)
+);
+```
+app/Config/Session.php
+```
+<?php
+
+namespace Config;
+
+use CodeIgniter\Config\BaseConfig;
+use CodeIgniter\Session\Handlers\BaseHandler;
+use CodeIgniter\Session\Handlers\DatabaseHandler;
+
+class Session extends BaseConfig
+{
+    // Change the driver to DatabaseHandler
+    public string $driver = DatabaseHandler::class;
+
+    // Set the savePath to your table name
+    public string $savePath = 'ci_session';
+
+    // Optional: app/Config/Database.php if not using 'default'
+    public ?string $DBGroup = null;
+}
+```
+Call in URL
+```
+http://localhost:8811/demo
+```
+### To use Authentication Filter by Routes
+Install AuthFilter
+```
+php spark make:filter AuthFilter
+```
+app/Controller/Login.php
+```
+//Set Session
+public function index(): string
+{   
+    session()->set('isLoggedIn', True); //False
+    return view('login');
+} 
+```
+app/Filters/AuthFilter.php
+```
+    public function before(RequestInterface $request, $arguments = null)
+    {   //Add this line
+        if(!session()->get('isLoggedIn')){
+            return redirect()->to('/login')->with('error', 'Please login first.');
+        }   
+    }
+```
+app/Config/Filters.php
+```
+    //Add this line
+    public array $aliases = [ 
+        'auth'          => \App\Filters\AuthFilter::class
+    ];
+```
+app/Config/Routes.php
+```
+$routes->get('/users', 'Users::index', ['filter'=>'auth']);
+```
+Increase Session time
+```
+app/Config/Session.php
+
+//public int $expiration = 7200;
+public int $expiration =14400;
+
+etc/php/8.2/php.ini
+
+session.gc_maxlifetime = 14400
+```
+### CSRF
+Form 
+```
+<?= form_open_multipart('members_add') ?>
+<?= csrf_field() ?>
+<?= form_close() ?>
+```
+app/Config/Filters.php
+```
+    public array $globals = [ 
+        'before' => [
+            // 'honeypot',
+            //    'csrf' => ['except' => ['members_add']],
+            // 'csrf',
+            // 'invalidchars',
+        ],  
+        'after' => [
+            // 'honeypot',
+            // 'secureheaders',
+        ],  
+    ]; 
+```
+### For File upload
+php.ini:
+opt/homebrew/etc/php/8.2/php.ini
+Then check:
+Check php.ini if configuration is applied http://localhost/phpinfo.php
+```
+upload_max_filesize = 10M
+post_max_size = 10M
+max_input_time = 300
+max_execution_time = 300
+memory_limit = 700M
+```
+Nginx
+```
+server {
+    client_max_body_size 10M;
+    client_body_buffer_size 10M;  
+}
+```
+```
+$brew services restart nginx  
+$brew services restart php
+```
+php.ini changes does not reflected in web http://localhost/phpinfo.php
+```
+Shutdown or Restart your Macbook Air
+```
+Form in Codeigniter
+```
+<?= form_open_multipart('members_add') ?>
+        <label>Attachment</label>
+        <input type="file" name="member_file" >
+<?= form_close() ?>
+```
+Codeigniter file upload
+```
+public function addMembers(){
+    $model = new MembersModel();
+    $file_rules = [
+            'member_file' => [
+                'label' => 'File',
+                'rules' => [
+                    'uploaded[member_file]',
+                    'max_size[member_file, 10000]', //Max 10MB
+                    'ext_in[member_file,jpg,png,jpeg,pdf]'
+                 ],
+                 'errors' => 'Please select a file!'
+            ]
+        ];
+    $file = $this->request->getFile('member_file');
+    if(!$this->validate($file_rules)){
+        return redirect()->back()->with('upload_msg',$this->validator->getErrors());
+    }
+    $uploaddata = $this->uploadFile($file);
+    $members = $model->addMembers($firstname, $lastname, $parsed_date, $uploaddata['file_name'],$uploaddata['file_link'], $status);
+    if($members) {
+        session()->setFlashdata('form_msg', 'Successfully added member!'); 
+        return view('members_add');
+    }
+    session()->setFlashdata('form_msg', 'Failed to add a member!'); //Views/members_add.php: <?= session()->getFlashdata('form_msg') ?>
+    return view('members_add');
+}
+//We only want to move the file into public/uploads folder
+public function uploadFile($file){
+            if($file->isValid() && !$file->hasMoved()){
+                $newName = $file->getRandomName(); //prevent overwrite
+                $file->move(FCPATH . 'uploads', $newName); //public/uploads //Public documents
+                $publicpath = 'uploads/' . $newName;
+                $filename = $file->getClientName();
+                //$privatepath = $file->store(); //wriable/ for Private documents requires login
+                return array(
+                    'file_name' => $filename,
+                    'file_link' => $publicpath
+                );  
+            }   
+    } 
+```
+### Good Tutorial
+https://youtu.be/xO-vTpc-VJM?si=WuSxbzWnPRnEzVGf&t=2768
