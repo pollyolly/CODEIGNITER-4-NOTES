@@ -360,6 +360,7 @@ class MembersAdd extends BaseController
             $converted_time = $time->format('m/d/Y');
         return $converted_time;
     }
+    //We just need to move the file to public/uploads/
     public function uploadFile($file){
             if($file->isValid() && !$file->hasMoved()){
                 $newName = $file->getRandomName(); //prevent overwrite
