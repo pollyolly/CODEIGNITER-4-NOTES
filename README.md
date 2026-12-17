@@ -283,6 +283,10 @@ Form in Codeigniter
         <input type="file" name="member_file" >
 <?= form_close() ?>
 ```
+Route in Codeigniter
+```
+$routes->post('members_add', 'MembersAdd::addMembers');
+```
 Codeigniter file upload
 ```
 <?php 
@@ -373,6 +377,67 @@ class MembersAdd extends BaseController
                     'file_link' => $publicpath
                 );
             }
+    }
+}
+```
+### Using TCPDF 
+Install tcpdf
+```
+$composer require tecnickcom/tcpdf
+```
+Issue: Com\Tecnick\Pdf\Font\Exception unable to read file: helvetica.json
+```
+Fix:
+$php codeigniter_app/vendor/tecnickcom/tc-lib-pdf-font/util/build_fonts.php
+
+This will create "target/" folder for generated fonts: 
+codeigniter_app/vendor/tecnickcom/tc-lib-pdf-font/target/  
+```
+In Codeigniter 4
+```
+<?php
+
+namespace App\Controllers;
+
+use TCPDF;
+
+class Report extends BaseController
+{
+    public function index()
+    {
+        return view('report');
+    }
+    public function getMemberlist(){
+    // Initialize TCPDF
+        $pdf = new TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
+
+        // Set document information
+        $pdf->SetCreator(PDF_CREATOR);
+        $pdf->SetAuthor('Your Name');
+        $pdf->SetTitle('CodeIgniter 4 TCPDF Example');
+
+        // Remove default header/footer if not needed
+        $pdf->setPrintHeader(false);
+        $pdf->setPrintFooter(false);
+
+        // Set margins and auto page breaks
+        $pdf->SetMargins(15, 15, 15);
+        $pdf->SetAutoPageBreak(true, 15);
+
+        // Set font and add a page
+        $pdf->SetFont('helvetica', '', 12);
+        $pdf->AddPage();
+
+        // Add HTML content (or render a CI4 view)
+        $html = '<h1>Hello from CodeIgniter 4!</h1><p>This PDF was generated using TCPDF.</p>';
+        $pdf->writeHTML($html, true, false, true, false, '');
+
+        // Set the response content type to PDF so the browser renders it properly
+        $this->response->setContentType('application/pdf');
+
+        // Output the PDF ('I' = inline in browser, 'D' = force download)
+        $pdf->Output('report.pdf', 'I');
+        die();
     }
 }
 ```
