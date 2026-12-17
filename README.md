@@ -393,6 +393,14 @@ $php codeigniter_app/vendor/tecnickcom/tc-lib-pdf-font/util/build_fonts.php
 This will create "target/" folder for generated fonts: 
 codeigniter_app/vendor/tecnickcom/tc-lib-pdf-font/target/  
 ```
+Link for get member list
+```
+<a href="/get_member_list">Get Member List</a>
+```
+Route in Codeigniter
+```
+$routes->get('/get_member_list', 'Report::getMemberlist');
+```
 In Codeigniter 4
 ```
 <?php
