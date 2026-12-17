@@ -407,6 +407,8 @@ In Codeigniter 4
 
 namespace App\Controllers;
 
+use App\Models\ReportModel;
+
 use TCPDF;
 
 class Report extends BaseController
@@ -416,13 +418,14 @@ class Report extends BaseController
         return view('report');
     }
     public function getMemberlist(){
-    // Initialize TCPDF
+        $model = new ReportModel();
+        // Initialize TCPDF
         $pdf = new TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
 
         // Set document information
         $pdf->SetCreator(PDF_CREATOR);
-        $pdf->SetAuthor('Your Name');
-        $pdf->SetTitle('CodeIgniter 4 TCPDF Example');
+        $pdf->SetAuthor('John Mark');
+        $pdf->SetTitle('Member List');
 
         // Remove default header/footer if not needed
         $pdf->setPrintHeader(false);
@@ -437,14 +440,37 @@ class Report extends BaseController
         $pdf->AddPage();
 
         // Add HTML content (or render a CI4 view)
-        $html = '<h1>Hello from CodeIgniter 4!</h1><p>This PDF was generated using TCPDF.</p>';
+        //$html .= ""; //Multiple $html .= "" Concat of string is not allowed
+        //<tr><tr> //Missing slash </tr> will not print the table border properly  
+        $html = "<h1 style='text-align:center;'>Members List</h1>
+                <table border='1' cellpadding='4'>
+                <thead>
+                    <tr>
+                        <th>Firstname</th>
+                        <th>Lastname</th>
+                        <th>Date Membership</th>
+                        <th>Membership Status</th>
+                    </tr>
+                </thead>
+                <tbody>";
+        $members = $model->getMembers();
+        foreach($members as $data){
+                $html .="<tr>
+                            <td>". $data['first_name']. "</td>
+                            <td>". $data['last_name']. "</td>
+                            <td>". $data['date_membership']. "</td>
+                            <td>". $data['status']. "</td>
+                        </tr>"; 
+        }   
+        $html .= "</tbody></table>";
+       
         $pdf->writeHTML($html, true, false, true, false, '');
 
         // Set the response content type to PDF so the browser renders it properly
         $this->response->setContentType('application/pdf');
 
         // Output the PDF ('I' = inline in browser, 'D' = force download)
-        $pdf->Output('report.pdf', 'I');
+        $pdf->Output('report.pdf', 'I');    
         die();
     }
 }
