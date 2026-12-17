@@ -250,8 +250,10 @@ app/Config/Filters.php
 ### For File upload
 php.ini:
 opt/homebrew/etc/php/8.2/php.ini
+```
 Then check:
-Check php.ini if configuration is applied http://localhost/phpinfo.php
+Check php.ini in http://localhost/phpinfo.php, if configuration is applied
+```
 ```
 upload_max_filesize = 10M
 post_max_size = 10M
@@ -316,7 +318,7 @@ public function uploadFile($file){
                 $file->move(FCPATH . 'uploads', $newName); //public/uploads //Public documents
                 $publicpath = 'uploads/' . $newName;
                 $filename = $file->getClientName();
-                //$privatepath = $file->store(); //wriable/ for Private documents requires login
+                //$privatepath = $file->store(); //wriable/uploads/ for Private documents requires login
                 return array(
                     'file_name' => $filename,
                     'file_link' => $publicpath
