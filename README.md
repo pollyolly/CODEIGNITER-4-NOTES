@@ -501,7 +501,7 @@ class ReportModel extends Model
                 WHERE members.membership_status = {$status};
                 "
             );
-            //return $query->getResult('array');
+            //return $query->getResult('array'); //Recommended to use php performance
             //Can process millions of records
             while($row = $query->getUnbufferedRow('array')){
                 yield $row;
