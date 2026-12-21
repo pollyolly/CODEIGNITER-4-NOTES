@@ -237,8 +237,7 @@ app/Config/Filters.php
     public array $globals = [ 
         'before' => [
             // 'honeypot',
-            //    'csrf' => ['except' => ['members_add']],
-            // 'csrf',
+                'csrf' => ['except' => ['members_add']],
             // 'invalidchars',
         ],  
         'after' => [
@@ -252,7 +251,7 @@ php.ini:
 opt/homebrew/etc/php/8.2/php.ini
 ```
 Then check:
-Check php.ini in http://localhost/phpinfo.php, if configuration is applied
+Check php.ini if configuration is applied http://localhost/phpinfo.php
 ```
 ```
 upload_max_filesize = 10M
@@ -368,10 +367,10 @@ class MembersAdd extends BaseController
     public function uploadFile($file){
             if($file->isValid() && !$file->hasMoved()){
                 $newName = $file->getRandomName(); //prevent overwrite
-                $file->move(FCPATH . 'uploads', $newName); //public/uploads/ //Public documents
+                $file->move(FCPATH . 'uploads', $newName); //public/uploads //Public documents
                 $publicpath = 'uploads/' . $newName;
                 $filename = $file->getClientName();
-                //$privatepath = $file->store(); //wriable/uploads/ for Private documents requires login
+                //$privatepath = $file->store(); //wriable/ for Private documents requires login
                 return array(
                     'file_name' => $filename,
                     'file_link' => $publicpath
@@ -402,6 +401,8 @@ Route in Codeigniter
 $routes->get('/get_member_list', 'Report::getMemberlist');
 ```
 In Codeigniter 4
+
+Report.php
 ```
 <?php
 
@@ -472,6 +473,54 @@ class Report extends BaseController
         // Output the PDF ('I' = inline in browser, 'D' = force download)
         $pdf->Output('report.pdf', 'I');    
         die();
+    }
+}
+```
+ReportModel.php
+```
+<?php
+
+namespace App\Models;
+
+use CodeIgniter\Model;
+
+class ReportModel extends Model
+{
+    public function getMembers($status){
+            $db = db_connect();
+            $query = $db->query("SELECT
+                members.first_name,
+                members.last_name,
+                members.date_membership,
+                members.file_link,
+                members.file_name,
+                status.status
+                FROM members as members
+                INNER JOIN status as status
+                ON status.id = members.membership_status
+                WHERE members.membership_status = {$status};
+                "
+            );
+            //return $query->getResult('array');
+            //Can process millions of records
+            while($row = $query->getUnbufferedRow('array')){
+                yield $row;
+            }
+    }
+
+    public function getUsers($status){
+            $db = db_connect();
+            $query = $db->query("SELECT
+                user_login.user_name,
+                user_login.user_firstname,
+                user_login.user_lastname,
+                status.status
+                FROM user_login as user_login
+                INNER JOIN status as status
+                ON status.id = user_login.user_status
+                WHERE user_login.user_status = {$status}
+            ");
+            return $query->getResult('array');
     }
 }
 ```
