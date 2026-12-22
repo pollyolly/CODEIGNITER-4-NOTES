@@ -55,12 +55,23 @@ server {
 ### Important Redirects 
 ```
 //This will return to view with $data that can be used in forms
+
 $data = array('data' => 'sample', 'query_data' => $query_data);
 return view('members_add', $data); 
 
-//This will Retain inputs when redirected back to your Forms/Views
-//This is important when you have variables like $data or Query $query_data in the Forms/Views to prevent Undefined Variables
+//This will Retain inputs when redirected/return back to your Forms/Views
+//This is important when you have variables like $data or query $query_data in 
+//the Forms/Views to prevent Undefined Variables
+
 return redirect()->back()->withInput();
+```
+```
+//Usually $query_data get Undefined because the data/values of it are removed when return to view
+//so you need return redirect()->back()->withInput(); to retain the data/values
+
+<?php foreach($query_data as $data): ?>
+<p><?= $data['sample'] ?></p>
+<?php endforeach; ?>
 ```
 ### Sample .env
 ```
