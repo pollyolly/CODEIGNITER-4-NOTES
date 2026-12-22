@@ -714,5 +714,188 @@ class AnalyticsModel extends Model
     }   
 }
 ```
+### Sample Update Form
+/View/members_update.php
+```
+<html>
+    <head>
+        <title>Update Members</title>
+    </head>
+    <body>
+        <?= $this->include('custom_views/header') ?>
+        <?= validation_list_errors() ?>
+        <?= session()->getFlashdata('form_msg') ?>
+        <?= form_open_multipart('members_update') ?>
+        <?= csrf_field() ?>
+        <input type="hidden" name="id" value="<?= set_value('id', $id ?? '') ?>">
+        <label>Firstname</label>
+        <input type="text" name="firstname" value="<?= set_value('firstname', $firstname ?? '') ?>">
+        <br>
+        <label>Lastname</label>
+        <input type="text" name="lastname" value="<?= set_value('lastname', $lastname ?? '') ?>">
+        <br>
+        <label>Date Membership</label>
+        <input type="date" name="date_membership" value="<?= set_value('date_membership', $date_membership ?? '') ?>">
+        <br>
+        <p>Current File: <?= set_value('file_name', $file_name ?? '') ?></p>
+        <input type="hidden" name="file_name" value="<?= set_value('file_name', $file_name ?? '') ?>">
+        <input type="hidden" name="file_link" value="<?= set_value('file_link', $file_link ?? '') ?>">
+        <label>Replace Attachment</label>
+        <input type="file" name="member_file">
+        <br>
+        <label>Status</label>
+        <select name="status" id="status">
+            <?php foreach($statuses as $status): ?>
+                <?php if($status['id'] == $status_id){ ?>
+                    <option value="<?= $status['id'] ?>" selected> <?= $status['status'] ?></option>
+                <?php } else { ?>
+                    <option value="<?= $status['id'] ?>"> <?= $status['status'] ?></option>
+                <?php } ?>
+            <?php endforeach; ?>
+        </select>
+        <br>
+        <button type="submit">Update Members</button>
+        <?= form_close() ?>  
+    </body>
+    <script src="https://code.jquery.com/jquery-4.1.0.min.js"></script>
+    <script>
+    /* $(document).ready(function(){
+        $('#status').one('change', function() {
+            $(this).find('option:first').remove();
+        }); 
+    });*/
+    </script>
+</html>
+```
+/Controller/MembersUpdate.php
+```
+<?php
+namespace App\Controllers;
+
+use App\Models\MembersModel;
+use App\Models\StatusModel;
+use CodeIgniter\I18n\Time;
+
+class MembersUpdate extends BaseController
+{
+    protected $helpers = ['form'];
+    public function index(){
+        return view('members_update');
+    }
+    public function selectMembers($id){
+        $model = new MembersModel();
+        $model2 = new StatusModel();
+        $members = $model->selectMembersid($id);
+        $datas = array();
+        $statuses = $model2->getStatus();
+        foreach($members as $data) {
+            $datas = array(
+                'id' => $data['id'],
+                'firstname' => $data['first_name'],
+                'lastname' => $data['last_name'],
+                'date_membership' => $data['date_membership'],
+                'file_name' => $data['file_name'],
+                'file_link' => $data['file_link'],
+                'status' => $data['status'],
+                'status_id' => $data['status_id'],
+                'statuses' => $statuses
+            );  
+        }   
+        return view('members_update', $datas);
+    } 
+public function updateMembers(){
+        $model = new MembersModel();
+        $rules = [ 
+            'id' => 'required|numeric',
+            'firstname' => 'required|alpha_space|max_length[50]',
+            'lastname' => 'required|alpha_space|max_length[50]',
+            'date_membership' => [
+                     'rules' => 'required',
+                     'errors' => [
+                          'required' => 'The date membership field is required.'
+                     ]   
+            ],  
+            'member_file' => [
+                  'label' => 'Attachment',
+                  'rules' => [
+                    //'required', //Does not work with file
+                    //'uploaded[member_file]', //This is the "required" in file
+                    'max_size[member_file, 10000]', //Max 10MB
+                    'ext_in[member_file,jpg,png,jpeg,pdf]'
+                  ],
+                  //Required does not work with file
+                   'errors' => [
+                    //  'required' => 'Please select an attachment!', //Does not work with file
+                        //'uploaded' => 'Please select an attachment!',   
+                        'ext_in' => 'The attachment does not have valid extension!.',
+                        'mime_in'  => 'Only JPG, PNG, JPEG, and PDF formats are allowed.',
+                        'max_size' => 'File size must not exceed 10MB.',
+                   ]
+            ],
+            'file_link' => 'required',
+            'status' => 'required|numeric'
+        ];
+
+        if(!$this->validate($rules)){
+                //return view('members_update');
+                return redirect()->back()->withInput(); //Retain inputs
+        }
+        $id                 = $this->request->getPost('id');
+        $firstname          = $this->request->getPost('firstname');
+        $lastname           = $this->request->getPost('lastname');
+        $date_membership    = $this->request->getPost('date_membership');
+        $file               = $this->request->getFile('member_file');
+        $file_name          = $this->request->getPost('file_name');
+        $file_link          = $this->request->getPost('file_link');
+        $status             = $this->request->getPost('status');
+
+        $parsed_date = $this->parseDate($date_membership);
+
+        $uploaddata = $this->replaceFile($file, $file_link);
+
+        $filename_update = (isset($uploaddata['file_name']) && !empty($uploaddata['file_name'])) ? $uploaddata['file_name'] : $file_name;
+        $filelink_update = (isset($uploaddata['file_link']) && !empty($uploaddata['file_link'])) ? $uploaddata['file_link'] : $file_link;
+
+        $members = $model->updateMembers($id, $firstname, $lastname, $parsed_date, $filename_update,$filelink_update,$status);
+        if($members) {
+            session()->setFlashdata('form_msg', 'Successfully updated member!');
+            //return view('members_update');
+            return redirect()->back()->withInput(); //Retain inputs
+        }
+        session()->setFlashdata('form_msg', 'Failed to update a member!');
+            //return view('members_update');
+            return redirect()->back()->withInput(); //Retain inputs
+    }
+    public function parseDate($date){
+            $time = Time::parse($date, 'UTC')->setTimezone('Asia/Manila');
+            //https://codeigniter.com/user_guide/libraries/time.html
+            //$time->setTimezone('Europe/London'); //Converted to new instance / converted to new Timezone
+            $converted_time = $time->format('Y-m-d');
+        return $converted_time;
+    }
+    public function replaceFile($file, $file_link){
+            if($file->isValid() && !$file->hasMoved()){
+                $this->removeFile($file_link);
+
+                $newName = $file->getRandomName(); //prevent overwrite
+                $file->move(FCPATH . 'uploads', $newName); //public/uploads/ //Public documents
+                $publicpath = 'uploads/' . $newName;
+                $filename = $file->getClientName();
+                //$privatepath = $file->store(); //wriable/uploads/ for Private documents requires login
+                return array(
+                    'file_name' => $filename,
+                    'file_link' => $publicpath
+                );
+            }
+    }
+    public function removeFile($file_link){
+        $filename = basename($file_link);
+        $filepath = FCPATH . 'uploads/'. $filename;
+        if(file_exists($file_link)){
+            unlink($filepath);
+        }
+    }
+}
+```
 ### Good Tutorial
 https://youtu.be/xO-vTpc-VJM?si=WuSxbzWnPRnEzVGf&t=2768
