@@ -287,7 +287,7 @@ Route in Codeigniter
 $routes->post('members_add', 'MembersAdd::addMembers');
 ```
 Codeigniter file upload
-```php
+```
 <?php
 
 namespace App\Controllers;
