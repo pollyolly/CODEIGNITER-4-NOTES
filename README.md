@@ -767,6 +767,13 @@ class AnalyticsModel extends Model
     </script>
 </html>
 ```
+/Config/Routes.php
+```
+//https://codeigniter.com/user_guide/incoming/routing.html
+
+$routes->post('/members_update', 'MembersUpdate::updateMembers');
+$routes->get('/members_select/(:num)', 'MembersUpdate::selectMembers/$1');
+```
 /Controller/MembersUpdate.php
 ```
 <?php
