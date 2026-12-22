@@ -52,7 +52,17 @@ server {
         }
 }
 ```
-## Sample .env
+### Important Redirects 
+```
+//This will return to view with $data that can be used in forms
+$data = array('data' => 'sample', 'query_data' => $query_data);
+return view('members_add', $data); 
+
+//This will Retain inputs when redirected back to your Forms/Views
+//This is important when you have variables like $data or Query $query_data in the Forms/Views to prevent Undefined Variables
+return redirect()->back()->withInput();
+```
+### Sample .env
 ```
 CI_ENVIRONMENT = development
 
