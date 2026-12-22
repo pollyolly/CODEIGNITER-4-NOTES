@@ -524,5 +524,68 @@ class ReportModel extends Model
     }
 }
 ```
+Sample Class Model
+```
+<?php
+
+namespace App\Models;
+
+use CodeIgniter\Model;
+
+class MembersModel extends Model
+{
+        public $table = 'members'; //Main Table. Only single table accepted cannot be an Array
+        public $primaryKey = 'id';
+        public $allowedFields = ['first_name', 'last_name', 
+                        'date_membership', 'membership_status', 'file_link', 'file_name']; //Allow insert and update. Delete works independently
+        public function getMembers(){
+                        return $this->select(
+                                        'members.id,
+                                        members.first_name,
+                                        members.last_name,
+                                        members.date_membership,
+                                        members.file_link,
+                                        members.file_name,
+                                        status.status')
+                          ->join('status', 'status.id = membership_status', 'inner')    
+          //->where('membership_status','1')
+                          ->orderBy('members.id', 'DESC')
+                          ->findAll();
+        }
+        public function selectMembersid($id){
+            return $this->select(
+                    'members.id,
+                    members.first_name,
+                    members.last_name,
+                    members.date_membership,
+                    members.file_link,
+                    members.file_name,
+                                        status.status,
+                                        status.status_id')
+              ->join('status', 'status.id = membership_status', 'inner')
+                  ->where('members.id', $id)
+              ->orderBy('members.id', 'DESC')
+              ->findAll();
+    }
+    public function addMembers(
+                $first_name,
+                $last_name,
+                $date_membership,
+                $file_name,
+                $file_link,
+                $membership_status
+        ){
+                $data = array(
+                        'first_name' => $first_name,
+                        'last_name' => $last_name,
+                        'date_membership' => $date_membership,
+                        'file_name' => $file_name,
+                        'file_link' => $file_link,
+                        'membership_status' => $membership_status
+                );
+                return $this->insert($data, false); //false: return true or false
+        }
+}
+```
 ### Good Tutorial
 https://youtu.be/xO-vTpc-VJM?si=WuSxbzWnPRnEzVGf&t=2768
