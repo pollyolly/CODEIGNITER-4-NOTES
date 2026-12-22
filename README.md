@@ -896,7 +896,8 @@ public function updateMembers(){
         if($members) {
             session()->setFlashdata('form_msg', 'Successfully updated member!');
             //return view('members_update');
-            return redirect()->back()->withInput(); //Retain inputs
+            //return redirect()->back()->withInput(); //Retain inputs
+            return redirect()->to("/members_select/{$id}");
         }
         session()->setFlashdata('form_msg', 'Failed to update a member!');
             //return view('members_update');
