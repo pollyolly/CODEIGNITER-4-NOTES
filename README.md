@@ -946,7 +946,7 @@ class MembersModel extends Model
 {
     public $table = 'members'; //Main Table. Only single table accepted cannot be an Array
     public $primaryKey = 'id';
-    public $allowedFields = ['first_name', 'last_name',
+    public $allowedFields = ['first_name', 'last_name', 
             'date_membership', 'membership_status', 'file_link', 'file_name']; //Allow insert and update. Delete works independently
     public function getMembers(){
             return $this->select(
@@ -957,11 +957,11 @@ class MembersModel extends Model
                     members.file_link,
                     members.file_name,
                     status.status')
-              ->join('status', 'status.id = membership_status', 'inner')
+              ->join('status', 'status.id = membership_status', 'inner')    
       //->where('membership_status','1')
               ->orderBy('members.id', 'DESC')
               ->findAll();
-    }
+    }   
     public function selectMembersid($id){
             return $this->select(
                     'members.id,
@@ -984,7 +984,7 @@ class MembersModel extends Model
         $file_name,
         $file_link,
         $membership_status
-    ){  
+    ){
         $data = array(
             'first_name' => $first_name,
             'last_name' => $last_name,
@@ -1013,6 +1013,10 @@ class MembersModel extends Model
             'membership_status' => $membership_status
         );
         return $this->update($id, $data); //false: return true or false
+    }
+    public function deleteMembers($id){
+            $this->delete($id);
+            return ($this->db->affectedRows() > 0); //return true or false
     }
 }
 ```
