@@ -587,5 +587,128 @@ class MembersModel extends Model
         }
 }
 ```
+### Analytics with Morris Js
+/Views/analytics.php
+```
+<html>
+<head>
+    <title>Analytics</title>
+</head>
+<body>
+     <?= $this->include('custom_views/header') ?>
+        <p style="margin-left:50px;">
+            <a href="/analyticsmembers">Members</a>
+        </p>
+        <div id="memberschart" style="height: 250px;margin-left:50px;margin-right:50px;"></div>
+        <p style="margin-left:50px;">
+            <a href="/analyticsusers">Users</a>
+        </p>
+        </div>
+        <div id="userschart" style="height: 250px; margin-left:50px;margin-right:50px;"></div>
+     <?= $this->include('custom_views/footer') ?>
+</body>
+<script>
+const memberschart = new Morris.Line({
+    element: 'memberschart',
+    data: [],         
+    xkey: 'year',
+    ykeys: ['total'],
+    labels: ['Total']
+});
+fetch('<?php echo base_url('/analyticsmembers') ?>')
+.then(response => response.json())
+.then(parseData => {
+    memberschart.setData(parseData);
+});
+ 
+const userschart = new Morris.Line({
+  element: 'userschart',
+  data: [],
+  xkey: 'year',
+  ykeys: ['total'],
+  labels: ['Total']
+});
+
+fetch('<?php echo base_url('/analyticsusers') ?>')
+.then(response => response.json())
+.then(parseData => {
+    userschart.setData(parseData);
+});
+</script>
+</html>
+```
+/Config/Routes.php
+```
+$routes->get('/analytics', 'Analytics::index');
+$routes->get('/analyticsmembers', 'Analytics::getMembersAnalytics');
+$routes->get('/analyticsusers', 'Analytics::getUsersAnalytics');
+```
+/Controller/Analytics.php
+```
+<?php
+namespace App\Controllers;
+
+use App\Models\AnalyticsModel;
+
+class Analytics extends BaseController
+{
+    public function index()
+    {   
+        return view('analytics');
+    }   
+    public function getMembersAnalytics(){
+        $model = new AnalyticsModel();
+        $data = $model->getMembersarray();
+        //var_dump(json_encode($data)); die();
+        //return json_encode($data); //Getting extra error even without errors
+        return $this->response->setJSON($data); //Use this to clear all errors
+    }   
+    public function getUsersAnalytics(){
+        $model = new AnalyticsModel();
+        $data = $model->getUsersarray();
+        return $this->response->setJSON($data);
+    }   
+}
+```
+/Models/AnalyticsModel.php
+```
+<?php
+
+namespace App\Models;
+
+use CodeIgniter\Model;
+
+class AnalyticsModel extends Model
+{
+    public function getMembersarray(){
+            $db = db_connect();
+            //YEAR() does not work on MM-DD-YYYY. Correct is YYYY-MM-DD
+            $query = $db->query("SELECT 
+                YEAR(members.date_membership) as year,
+                COUNT(*) as total
+                FROM members as members
+                INNER JOIN status as status
+                ON status.id = members.membership_status
+                GROUP BY YEAR(members.date_membership);
+                ");
+            // WHERE members.membership_status = {$status}; 
+            return $query->getResult('array');
+    }   
+    
+    public function getUsersarray(){
+            $db = db_connect();
+            $query = $db->query("SELECT
+                YEAR(user_login.user_joindate) as year,
+                COUNT(*) as total
+                FROM user_login as user_login
+                INNER JOIN status as status
+                ON status.id = user_login.user_status
+                GROUP BY YEAR(user_login.user_joindate);
+                ");
+                // WHERE user_login.user_status = {$status}
+            return $query->getResult('array');
+    }   
+}
+```
 ### Good Tutorial
 https://youtu.be/xO-vTpc-VJM?si=WuSxbzWnPRnEzVGf&t=2768
