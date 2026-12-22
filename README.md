@@ -524,7 +524,7 @@ class ReportModel extends Model
     }
 }
 ```
-Sample Class Model
+### Sample Class Model
 ```
 <?php
 
