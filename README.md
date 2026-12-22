@@ -59,11 +59,19 @@ server {
 $data = array('data' => 'sample', 'query_data' => $query_data);
 return view('members_add', $data); 
 
-//This will Retain inputs when redirected/return back to your Forms/Views
-//This is important when you have variables like $data or query $query_data in 
-//the Forms/Views to prevent Undefined Variables
-
+/* 
+ * This will Retain Inputs and Variable when redirect/return back to your Forms/Views
+ * This is important when you have variables like $data or query $query_data in 
+ * the Forms/Views to prevent Undefined Variables
+ */
 return redirect()->back()->withInput();
+
+/* 
+ * Redirect based in routes.
+ * This is used when Re-Selecting values of Forms
+ */
+return redirect()->to("/members_select/{$id}");
+
 ```
 ```
 //Usually $query_data get Undefined because the data/values of it are removed when return to view
