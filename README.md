@@ -979,5 +979,22 @@ class MembersModel extends Model
     }
 }
 ```
+/Models/StatusModel.php
+```
+<?php
+
+namespace App\Models;
+
+use CodeIgniter\Model;
+
+class StatusModel extends Model
+{
+    public $table = 'status';
+    public $primaryKey = 'id';
+    public function getStatus(){
+        return $this->select('id, status')->findAll();
+    }   
+}
+```
 ### Good Tutorial
 https://youtu.be/xO-vTpc-VJM?si=WuSxbzWnPRnEzVGf&t=2768
