@@ -287,12 +287,13 @@ Route in Codeigniter
 $routes->post('members_add', 'MembersAdd::addMembers');
 ```
 Codeigniter file upload
-```
-<?php 
+```php
+<?php
 
 namespace App\Controllers;
 
 use App\Models\MembersModel;
+use App\Models\StatusModel;
 use CodeIgniter\I18n\Time;
 
 
@@ -300,20 +301,23 @@ class MembersAdd extends BaseController
 {
     protected $helpers = ['form'];
     public function index(){
-        return view('members_add');
-    } 
-
+        $model = new StatusModel();
+         $data = array(
+            'statuses' => $model->getStatus()
+        );
+        return view('members_add', $data);
+    }
     public function addMembers(){
         $model = new MembersModel();
-        $rules = [ 
+        $rules = [
             'firstname' => 'required|alpha_space|max_length[50]',
             'lastname' => 'required|alpha_space|max_length[50]',
             'date_membership' => [
                      'rules' => 'required',
                      'errors' => [
                           'required' => 'The date membership field is required.'
-                     ]   
-            ],  
+                     ]
+            ],
             'member_file' => [
                   'label' => 'Attachment',
                   'rules' => [
@@ -321,22 +325,22 @@ class MembersAdd extends BaseController
                     'uploaded[member_file]', //This is the "required" in file
                     'max_size[member_file, 10000]', //Max 10MB
                     'ext_in[member_file,jpg,png,jpeg,pdf]'
-                  ],  
+                  ],
                   //Required does not work with file
                    'errors' => [
                     //  'required' => 'Please select an attachment!', //Does not work with file
-                        'uploaded' => 'Please select an attachment!',   
+                        'uploaded' => 'Please select an attachment!',
                         'ext_in' => 'The attachment does not have valid extension!.',
                         'mime_in'  => 'Only JPG, PNG, JPEG, and PDF formats are allowed.',
                         'max_size' => 'File size must not exceed 10MB.',
-                   ]   
-              ],  
+                   ]
+              ],
             'status' => 'required|numeric'
-        ];  
-
-        if(!$this->validate($rules)){
-            return view('members_add');
-        }   
+        ];
+       if(!$this->validate($rules)){
+            //return view('members_add');
+            return redirect()->back()->withInput(); //Retain inputs
+        }
 
         $firstname          = $this->request->getPost('firstname');
         $lastname           = $this->request->getPost('lastname');
@@ -344,33 +348,33 @@ class MembersAdd extends BaseController
         $file               = $this->request->getFile('member_file');
         $status             = $this->request->getPost('status');
 
-        $parsed_date = $this->parseDate($date_membership); 
+        $parsed_date = $this->parseDate($date_membership);
 
         $uploaddata = $this->uploadFile($file);
         $members = $model->addMembers($firstname, $lastname, $parsed_date, $uploaddata['file_name'],$uploaddata['file_link'], $status);
         if($members) {
             session()->setFlashdata('form_msg', 'Successfully added member!');
-            return view('members_add');
-        }   
+            //return view('members_add');
+            return redirect()->back()->withInput(); //Retain inputs
+        }
         session()->setFlashdata('form_msg', 'Failed to add a member!');
-        return view('members_add');
-    } 
-
+        //return view('members_add');
+        return redirect()->back()->withInput(); //Retain inputs
+    }
     public function parseDate($date){
             $time = Time::parse($date, 'UTC')->setTimezone('Asia/Manila');
             //https://codeigniter.com/user_guide/libraries/time.html
             //$time->setTimezone('Europe/London'); //Converted to new instance / converted to new Timezone
-            $converted_time = $time->format('m/d/Y');
+            $converted_time = $time->format('Y-m-d');
         return $converted_time;
     }
-    //We just need to move the file to public/uploads/
     public function uploadFile($file){
             if($file->isValid() && !$file->hasMoved()){
                 $newName = $file->getRandomName(); //prevent overwrite
-                $file->move(FCPATH . 'uploads', $newName); //public/uploads //Public documents
+                $file->move(FCPATH . 'uploads', $newName); //public/uploads/ //Public documents
                 $publicpath = 'uploads/' . $newName;
                 $filename = $file->getClientName();
-                //$privatepath = $file->store(); //wriable/ for Private documents requires login
+                //$privatepath = $file->store(); //wriable/uploads/ for Private documents requires login
                 return array(
                     'file_name' => $filename,
                     'file_link' => $publicpath
