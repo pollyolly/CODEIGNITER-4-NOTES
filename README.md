@@ -1,20 +1,20 @@
 # CODEIGNITER-NOTES
 
-## Running Local Development
+### Running Local Development
 ```
 $php spark serve --port 8899
 ```
-## Change Writable Permission
+### Change Writable Permission
 ```
 $chmod -R 777 writable
 ```
-## Unable to call views and controllers
+### Unable to call views and controllers
 In .env change the CI_ENVIRONMENT to development
 ```
 #CI_ENVIRONMENT = production
 CI_ENVIRONMENT = development
 ```
-## Nginx Config
+### Nginx Config
 ```
 server {
         listen 8811;
@@ -50,6 +50,36 @@ server {
         location ~ /\. {
                 deny all;
         }
+}
+```
+### Middleware or Filter
+Filter is the Middleware in Codeigniter 4
+```
+$php spark make:filter AuthFilter
+```
+```
+<?php
+
+namespace App\Filters;
+
+use CodeIgniter\Filters\FilterInterface;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+
+class AuthFilter implements FilterInterface
+{
+    public function before(RequestInterface $request, $arguments = null)
+    {
+        // Redirect unauthenticated users before the controller executes
+        if (! session()->get('isLoggedIn')) {
+            return redirect()->to('/login');
+        }
+    }
+
+    public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
+    {
+        // Optional: Modify the response or log data after execution
+    }
 }
 ```
 ### Important Redirects 
