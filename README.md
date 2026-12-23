@@ -101,6 +101,7 @@ return redirect()->back()->withInput();
  * This is used when Re-Selecting values of Forms
  */
 return redirect()->to("/members_select/{$id}");
+return redirect('member_add');
 
 ```
 ```
