@@ -83,6 +83,7 @@ class AuthFilter implements FilterInterface
 }
 ```
 ### Important Redirects 
+https://codeigniter.com/user_guide/outgoing/response.html
 ```
 //This will return to view with $data that can be used in forms
 
