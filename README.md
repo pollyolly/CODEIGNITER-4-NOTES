@@ -71,8 +71,8 @@ class AuthFilter implements FilterInterface
     public function before(RequestInterface $request, $arguments = null)
     {
         // Redirect unauthenticated users before the controller executes
-        if (! session()->get('isLoggedIn')) {
-            return redirect()->to('/login');
+        if(!session()->get('isLoggedIn')){
+                return redirect()->to('/')->with('error', 'Please login first.');
         }
     }
 
