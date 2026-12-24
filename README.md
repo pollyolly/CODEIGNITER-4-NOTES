@@ -59,6 +59,17 @@ $msg = array('success'=>'Successfully registered! '.$username);
 session()->setFlashdata('form_msg', $msg['success']); //This will removed when page Refresh
 session()->setTempdata('form_msg', $msg['success'], 60); //This will not removed when page Refresh the Web Page until 60sec
 ```
+```
+session()->set('isLoggedIn', True); //Set session
+
+public function logout(){
+        $session = session();
+        if($session->has('isLoggedIn')){
+                $session->remove('isLoggedIn'); 
+        }   
+        $session->destroy();
+}
+```
 Views
 ```
 <?= session()->getFlashdata('form_msg') ?>
