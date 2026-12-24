@@ -56,6 +56,8 @@ server {
 Filter is the Middleware in Codeigniter 4
 ```
 $php spark make:filter AuthFilter
+
+//or Create this manually just copy the "use" files.
 ```
 ```
 <?php
