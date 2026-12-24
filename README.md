@@ -64,10 +64,10 @@ session()->set('isLoggedIn', True); //Set session
 
 public function logout(){
         $session = session();
-        if($session->has('isLoggedIn')){
-                $session->remove('isLoggedIn'); 
+        if($session->has('isLoggedIn')){ //Check set session
+                $session->remove('isLoggedIn'); //Destroy selected session
         }   
-        $session->destroy();
+        $session->destroy(); //Destroy all session of CURRENT USER, flashdata and tempdata
 }
 ```
 Views
