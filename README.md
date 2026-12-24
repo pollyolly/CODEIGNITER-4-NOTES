@@ -1044,7 +1044,7 @@ class MembersModel extends Model
             'file_link' => $file_link,
             'membership_status' => $membership_status
         );
-        return $this->update($id, $data); //false: return true or false
+        return $this->update($id, $data); //return true or false
     }
     public function deleteMembers($id){
             $this->delete($id);
