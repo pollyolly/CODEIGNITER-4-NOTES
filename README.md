@@ -52,6 +52,20 @@ server {
         }
 }
 ```
+### Session Sets
+Controller
+```
+$msg = array('success'=>'Successfully registered! '.$username);
+session()->setFlashdata('form_msg', $msg['success']); //This will removed when page Refresh
+session()->setTempdata('form_msg', $msg['success'], 60); //This will not removed when page Refresh the Web Page until 60sec
+```
+Views
+```
+<?= session()->getFlashdata('form_msg') ?>
+<?= session()->getTempdata('form_msg') ?>
+<?= form_open('users_add') ?>
+<?= form_close() ?>
+```
 ### Middleware or Filter
 Filter is the Middleware in Codeigniter 4
 ```
