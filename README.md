@@ -1096,7 +1096,11 @@ class StatusModel extends Model
     }   
 }
 ```
-### Data Table
+### DataTable
+```
+Note: DataTable Serverside pagination is automatic, paginated from client to serverside request.
+We do not need to create custom pagination in backend. You can check in chrome Inspect->Network the request per page.
+```
 Views/membershipplan_list.php 
 ```
 <html>
