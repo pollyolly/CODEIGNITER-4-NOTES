@@ -1096,5 +1096,221 @@ class StatusModel extends Model
     }   
 }
 ```
+### Data Table
+Views/membershipplan_list.php 
+```
+<html>
+    <head>
+        <title>Membership Plan List</title>
+    </head>
+<body>
+    <?= $this->include('custom_views/header') ?>
+    <table id="membershipplanTable" class="display">
+        <thead>
+        <tr>
+            <th>Id</th>
+            <th>Membership Plans</th>
+            <th>Membership Price</th>
+            <th>Membership Plan Status</th>
+            <th>Actions</th>  <!-- Extra non-queried column -->
+        </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+    <?= $this->include('custom_views/footer') ?>
+</body>
+
+<script>
+$(document).ready(function(){
+        let csrfName = '<?= csrf_token() ?>';
+        let csrfHash = '<?= csrf_hash() ?>'; 
+        
+        $('#membershipplanTable thead tr')
+            .clone(true)
+            .addClass('filters')
+            .appendTo('#membershipplanTable thead');
+        
+    $('#membershipplanTable').DataTable({
+            pageLength: 10, 
+            stateSave: true, //Stay on the current page even Refreshed or Updated
+            columnDefs: [
+                {targets: 0, visible:false}, //Hide Id Column
+                {targets: '_all', orderSequence: ['asc', 'desc']} //Fix ajax error when clicking Sorting on 3rd Click       
+            ],
+            order: [[0, 'desc']], //Order Id Column
+            processing: true,
+            serverSide: true, 
+            ajax: {
+                url: '<?= base_url('/membershipplan_get_list') ?>',
+                type: 'POST',
+                data: function(d){
+                        d[csrfName] = csrfHash; //Attach csrf token
+                },
+                dataSrc: function(json){
+                    csrfHash = json.csrf_hash; //Refresh csrf for next request
+                    return json.data;
+                }
+            },
+            columns: [
+                {data: 'id'},
+                {data: 'membership_plans'},
+                {data: 'membership_price'},
+                {data: 'status'},
+                //{data: 'membership_plan_status'}
+                { //Non query column in datatable
+                    data:null,
+                    orderable: false,
+                    searchable: false,
+                    render: function(data, type, row){
+                        return `
+                        <a href="/membershipplan_update/${row.id}">Update</a> |
+                        <a href="/membershipplan_delete/${row.id}">Delete</a>
+                        `;
+                    }
+                }
+            ],
+            initComplete: function() {
+                let api = this.api();
+                const state = api.state.loaded();
+                api.columns().eq(0).each(function(colIdx) {
+                    let cell = $('.filters th').eq($(api.column(colIdx).header()).index());
+                    let title = $(cell).text();
+                    $(cell).html('<input type="text" class="filter-column" placeholder="Search ' + title + '" />');
+                    
+                    //Save state of inputs
+                    const input = $('input', cell);
+                        if(state && state.columns[colIdx].search.search) {
+                            input.val(state.columns[colIdx].search.search);
+                        }
+
+                    // Trigger search on keyup with a slight debounce
+                    let typingTimer;
+                    $('input', cell).on('keyup change clear', function(d) {
+                        clearTimeout(typingTimer);
+                        let val = this.value;
+                        typingTimer = setTimeout(function() {
+                        if (api.column(colIdx).search() !== val) {
+                            api.column(colIdx).search(val).draw();
+                        }
+                        }, 500); // 300ms delay prevents flooding the server
+                    });
+                });
+                //Remove sorting in thead 2nd tr
+                $(api.table().header())
+                .find('tr:eq(1) th, tr:eq(1) td')
+                .off('click.DT keypress.DT')
+                .removeClass('sorting sorting_asc sorting_desc');
+                //Remove text input in Action
+                $('#membershipplanTable thead tr.filters th:last-child .filter-column').remove();
+            },
+            });
+    });
+</script>
+</html>
+
+```
+Config/Routes.php
+```
+$routes->post('/membershipplan_get_list', 'MembershipplanList::getMembershipplanlist');
+```
+Controller/MembershipplanList.php
+```
+<?php
+
+namespace App\Controllers;
+
+use App\Models\MembershipplanModel;
+
+class MembershipplanList extends BaseController
+{
+    public function index()
+    {   
+        return view('membershipplan_list');
+    }   
+    public function getMembershipplanlist(){
+            $model = new MembershipplanModel();
+            $draw = $this->request->getPost('draw');
+            $start = $this->request->getPost('start');
+            $length = $this->request->getPost('length');
+            $searchValue = $this->request->getPost('search')['value'] ?? ''; 
+
+            $orderColumnIndex = $this->request->getPost('order')[0]['column'];
+            $orderDir = $this->request->getPost('order')[0]['dir'] ?? 'asc';
+            $columns = ['membership_plans.id', 'membership_plans.membership_plans', 'membership_plans.membership_price', 'stats2.status'];
+            $orderColumn = $columns[$orderColumnIndex] ?? 'membership_plans.id';
+
+            $totalRecords = $model->countAll();
+
+            //Global Search
+            if(!empty($searchValue)) {
+                $model->select('
+                        membership_plans.id,
+                        membership_plans.membership_plans,
+                        membership_plans.membership_price,
+                        stats1.status')
+                        ->join('status stats1', 'stats1.id = membership_plans.membership_plan_status', 'inner');
+                //Makesure use a unique alias for "status" column for each query
+                //I use alias "stats1" and "stats2"
+                 $model->groupStart()
+                        ->like('membership_plans.membership_plans', $searchValue)
+                        ->orLike('membership_plans.membership_price', $searchValue)
+                        ->orLike('stats1.status', $searchValue)
+                        ->groupEnd();
+            }
+            //Per Column Search
+            $columndata = $this->request->getPost('columns');
+            $columnSearch = ['membership_plans.id', 'membership_plans.membership_plans', 'membership_plans.membership_price', 'stats3.status'];
+            //var_dump($columndata[0]); die();
+            if(!empty($columndata)){
+                    $model->select('
+                        membership_plans.id,
+                        membership_plans.membership_plans,
+                        membership_plans.membership_price,
+                        stats3.status')
+                       ->join('status stats3', 'stats3.id = membership_plans.membership_plan_status', 'inner');
+                    foreach($columndata as $index => $column){
+                        $colSearchValue = $column['search']['value'] ?? '';
+                        if(!empty($colSearchValue) && isset($columnSearch[$index])){
+                                $model->like($columnSearch[$index], $colSearchValue);
+                        }
+                    }
+            }
+
+            $filteredRecords = $model->countAllResults(false);
+            $records = $model->select('
+                        membership_plans.id,
+                        membership_plans.membership_plans,
+                        membership_plans.membership_price,
+                        stats2.status')
+                    ->join('status stats2', 'stats2.id = membership_plans.membership_plan_status', 'inner')
+                    ->orderBy($orderColumn, $orderDir) //$columns are set here for ASC or DESC
+                    ->findAll($length, $start);
+
+            return $this->response->setJSON([
+                'draw' => $draw,
+                'recordsTotal' => $totalRecords,
+                'recordsFiltered' => $filteredRecords,
+                'data' => $records,
+                'csrf_hash' => csrf_hash()
+            ]);
+    }
+}
+```
+Model/MembershipplanModel.php
+```
+<?php
+
+namespace App\Models;
+
+use CodeIgniter\Model;
+
+class MembershipplanModel extends Model
+{
+    public $table = 'membership_plans'; //Main Table. Only single table accepted cannot be an Array
+    public $primaryKey = 'id';
+    public $allowedFields = ['id', 'membership_plans', 'membership_price', 'membership_plan_status']; //Allow insert and update. Delete works independently
+}
+```
 ### Good Tutorial
 https://youtu.be/xO-vTpc-VJM?si=WuSxbzWnPRnEzVGf&t=2768
