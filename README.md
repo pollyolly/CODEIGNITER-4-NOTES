@@ -1139,7 +1139,7 @@ $(document).ready(function(){
             pageLength: 10, 
             stateSave: true, //Stay on the current page even Refreshed or Updated
             columnDefs: [
-                {targets: 0, visible:false}, //Hide Id Column
+                {targets: 0, visible:false, searchable:false}, //Hide Id Column
                 {targets: '_all', orderSequence: ['asc', 'desc']} //Fix ajax error when clicking Sorting on 3rd Click       
             ],
             order: [[0, 'desc']], //Order Id Column
@@ -1174,6 +1174,10 @@ $(document).ready(function(){
                     }
                 }
             ],
+            //Restart only the sorting when page refresh
+            stateLoadParams: function(settings, data){
+                data.order = [[0, 'desc']];
+            },
             initComplete: function() {
                 let api = this.api();
                 const state = api.state.loaded();
