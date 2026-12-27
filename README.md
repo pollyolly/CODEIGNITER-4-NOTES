@@ -1140,6 +1140,7 @@ $(document).ready(function(){
             pageLength: 10, 
             stateSave: true, //Stay on the current page even Refreshed or Updated
             columnDefs: [
+                { className: 'dt-body-left', targets: '_all' }, //Move tbody column title and input to left
                 { className: 'dt-head-left', targets: '_all' }, //Move thead column title and input to left
                 {targets: 0,visible:false, searchable:false}, //Hide Id Column
                 {targets: '_all', orderSequence: ['asc', 'desc', '']} //Fix ajax error when clicking Sorting on 3rd Click       
