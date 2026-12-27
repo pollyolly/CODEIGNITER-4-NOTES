@@ -1251,6 +1251,8 @@ class MembershipplanList extends BaseController
             $totalRecords = $model->countAll();
 
             //Global Search
+            //Note: Our query run simultaneously it detects multiple column: Ambiguous and Not unique Alias
+            //Thats why need multiple separate Query
             if(!empty($searchValue)) {
                 $model->select('
                         membership_plans.id,
@@ -1267,6 +1269,8 @@ class MembershipplanList extends BaseController
                         ->groupEnd();
             }
             //Per Column Search
+            //Note: Our query run simultaneously it detects multiple column: Ambiguous and Not unique Alias
+            //Thats why need multiple separate Query
             $columndata = $this->request->getPost('columns');
             $columnSearch = ['membership_plans.id', 'membership_plans.membership_plans', 'membership_plans.membership_price', 'stats3.status'];
             //var_dump($columndata[0]); die();
