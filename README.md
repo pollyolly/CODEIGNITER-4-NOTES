@@ -1187,7 +1187,7 @@ $(document).ready(function(){
                     let title = $(cell).text();
                     $(cell).html('<input type="text" class="filter-column" placeholder="Search ' + title + '" />');
                     
-                    //Save state of inputs
+                    //Save state of inputs, so values in thead inputs will not removed 
                     const input = $('input', cell);
                         if(state && state.columns[colIdx].search.search) {
                             input.val(state.columns[colIdx].search.search);
