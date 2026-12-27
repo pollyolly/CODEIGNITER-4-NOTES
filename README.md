@@ -1176,7 +1176,7 @@ $(document).ready(function(){
             ],
             //Restart only the sorting when page refresh
             stateLoadParams: function(settings, data){
-                data.order = [[0, 'desc']];
+                data.order = [[0, 'desc']]; //Sort by Id (Hidden Column) when refresh
             },
             initComplete: function() {
                 let api = this.api();
