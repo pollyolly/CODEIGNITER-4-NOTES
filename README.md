@@ -1243,8 +1243,8 @@ class MembershipplanList extends BaseController
             $length = $this->request->getPost('length');
             $searchValue = $this->request->getPost('search')['value'] ?? ''; 
 
-            $orderColumnIndex = $this->request->getPost('order')[0]['column'];
-            $orderDir = $this->request->getPost('order')[0]['dir'] ?? 'asc';
+            $orderColumnIndex = $this->request->getPost('order')[0]['column'] ?? 0; //Default to membership_plans.id column
+            $orderDir = $this->request->getPost('order')[0]['dir'] ?? 'desc'; //Default to decending
             $columns = ['membership_plans.id', 'membership_plans.membership_plans', 'membership_plans.membership_price', 'stats2.status'];
             $orderColumn = $columns[$orderColumnIndex] ?? 'membership_plans.id';
 
