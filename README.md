@@ -1103,7 +1103,7 @@ We do not need to create custom pagination in backend. You can check in chrome I
 ```
 Views/membershipplan_list.php 
 ```
-<html>
+html>
     <head>
         <title>Membership Plan List</title>
     </head>
@@ -1129,18 +1129,19 @@ Views/membershipplan_list.php
 $(document).ready(function(){
         let csrfName = '<?= csrf_token() ?>';
         let csrfHash = '<?= csrf_hash() ?>'; 
-        
+
+        //Add 2nd thead tr for extra inputs
         $('#membershipplanTable thead tr')
             .clone(true)
             .addClass('filters')
             .appendTo('#membershipplanTable thead');
         
-    $('#membershipplanTable').DataTable({
+        $('#membershipplanTable').DataTable({
             pageLength: 10, 
             stateSave: true, //Stay on the current page even Refreshed or Updated
             columnDefs: [
-                {targets: 0, visible:false, searchable:false}, //Hide Id Column
-                {targets: '_all', orderSequence: ['asc', 'desc']} //Fix ajax error when clicking Sorting on 3rd Click       
+                {targets: 0,visible:false, searchable:false}, //Hide Id Column
+                {targets: '_all', orderSequence: ['asc', 'desc', '']} //Fix ajax error when clicking Sorting on 3rd Click       
             ],
             order: [[0, 'desc']], //Order Id Column
             processing: true,
@@ -1212,7 +1213,7 @@ $(document).ready(function(){
                 //Remove text input in Action
                 $('#membershipplanTable thead tr.filters th:last-child .filter-column').remove();
             },
-            });
+            }); //Datable
     });
 </script>
 </html>
