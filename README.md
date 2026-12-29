@@ -1184,6 +1184,7 @@ $(document).ready(function(){
             initComplete: function() {
                 let api = this.api();
                 const state = api.state.loaded();
+                //Column 0,1,2
                 api.columns([0,1,2]).eq(0).each(function(colIdx) {
                     let cell = $('.filters th').eq($(api.column(colIdx).header()).index());
                     let title = $(cell).text();
@@ -1205,6 +1206,23 @@ $(document).ready(function(){
                             api.column(colIdx).search(val).draw();
                         }
                         }, 500); // 300ms delay prevents flooding the server
+                    });
+                });
+                //Column 3
+                api.columns([3]).every(function(){
+                    let column = this;
+                    let select = document.createElement('select');
+                    select.add(new Option('All', ''));
+                    column.header().replaceChildren(select);
+
+                    //apply listener for user change in value
+                    select.addEventListener('change', function(){
+                            column.search(select.value, {exact: true})
+                                    .draw();
+                    });
+                    //add list of unique sorted options from the column data
+                    column.data().unique().sort().each(function(d, j){
+                        select.add(new Option(d));
                     });
                 });
                 //Remove sorting in thead 2nd tr
