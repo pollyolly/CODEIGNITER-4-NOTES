@@ -1212,18 +1212,26 @@ $(document).ready(function(){
                 api.columns([3]).every(function(){
                     let column = this;
                     let select = document.createElement('select');
+                    select.id = 'dynamicDropdown';
                     select.add(new Option('All', ''));
                     column.header().replaceChildren(select);
 
                     //apply listener for user change in value
                     select.addEventListener('change', function(){
-                            column.search(select.value, {exact: true})
-                                    .draw();
+                            column.search(select.value, {exact: true}).draw();
                     });
                     //add list of unique sorted options from the column data
                     column.data().unique().sort().each(function(d, j){
                         select.add(new Option(d));
                     });
+                    //Listening to table draw()
+                    api.table().on('draw.dt', function(){
+                            /* ... */
+                    });
+                    //Save state of select value
+                    if(state && state.columns[3].search.search){
+                        select.value = state.columns[3].search.search;
+                    }
                 });
                 //Remove sorting in thead 2nd tr
                 $(api.table().header())
