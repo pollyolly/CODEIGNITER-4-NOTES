@@ -1184,7 +1184,7 @@ $(document).ready(function(){
             initComplete: function() {
                 let api = this.api();
                 const state = api.state.loaded();
-                api.columns().eq(0).each(function(colIdx) {
+                api.columns([0,1,2]).eq(0).each(function(colIdx) {
                     let cell = $('.filters th').eq($(api.column(colIdx).header()).index());
                     let title = $(cell).text();
                     $(cell).html('<input type="text" class="filter-column" placeholder="Search ' + title + '" />');
