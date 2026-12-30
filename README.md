@@ -1228,9 +1228,21 @@ $(document).ready(function(){
                     api.table().on('draw.dt', function(){
                             /* ... */
                     });
-                    //Save state of select value
+                    //Save state of Select Value when Page Refresh
+                    //Final fix other causing bugs
                     if(state && state.columns[3].search.search){
                         select.value = state.columns[3].search.search;
+                        console.log(state.columns[3].search.search);
+                        select.addEventListener('change', function(){
+                            if(select.value == ''){
+                                window.location.reload();
+                                setTimeout(() =>{
+                                    column.data().unique().sort().each(function(d){
+                                        select.add(new Option(d));
+                                    });
+                                },500);
+                            }
+                        });
                     }
                 });
                 //Remove sorting in thead 2nd tr
