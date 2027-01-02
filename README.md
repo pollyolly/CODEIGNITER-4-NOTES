@@ -1097,9 +1097,16 @@ class StatusModel extends Model
 }
 ```
 ### DataTable
+DataTable Server Side
 ```
-Note: DataTable Serverside pagination is automatic, paginated from client to serverside request.
-We do not need to create custom pagination in backend. You can check in chrome Inspect->Network the request per page.
+Server Side is only good for Per Column Data like Excel.
+Not Good to use when we use string manipulation like CONCAT, DATETIME formats etc.
+Use the Basic DataTable without Server Side for complicated String Manipulation.
+```
+```
+Pagination is automatic.It is Paginated from client to Serverside request.
+We do not need to create custom pagination in backend. 
+You can check in chrome Inspect->Network the request per page.
 ```
 Views/membershipplan_list.php 
 ```
