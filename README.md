@@ -1286,6 +1286,7 @@ class MembershipplanList extends BaseController
 
             $orderColumnIndex = $this->request->getPost('order')[0]['column'] ?? 0; //Default to membership_plans.id column
             $orderDir = $this->request->getPost('order')[0]['dir'] ?? 'desc'; //Default to decending
+            //Columns should be organized like in the User Interface of Datatable
             $columns = ['membership_plans.id', 'membership_plans.membership_plans', 'membership_plans.membership_price', 'stats2.status'];
             $orderColumn = $columns[$orderColumnIndex] ?? 'membership_plans.id';
 
