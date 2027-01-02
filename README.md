@@ -1207,7 +1207,7 @@ $(document).ready(function(){
                     let typingTimer;
                     $('input', cell).on('keyup change clear', function(d) {
                         clearTimeout(typingTimer);
-                        let val = this.value.trim();
+                        let val = this.value.trim(); //Remove external white spaces when searching
                         typingTimer = setTimeout(function() {
                         if (api.column(colIdx).search() !== val) {
                             api.column(colIdx).search(val).draw();
