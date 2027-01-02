@@ -1207,7 +1207,7 @@ $(document).ready(function(){
                     let typingTimer;
                     $('input', cell).on('keyup change clear', function(d) {
                         clearTimeout(typingTimer);
-                        let val = this.value;
+                        let val = this.value.trim();
                         typingTimer = setTimeout(function() {
                         if (api.column(colIdx).search() !== val) {
                             api.column(colIdx).search(val).draw();
